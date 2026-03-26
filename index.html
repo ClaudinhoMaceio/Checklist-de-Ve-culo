@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist de Veículo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <style>
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0D0F1E;
+            color: #E0E0E0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .card {
+            background-color: #1A1C2D;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #00FFFF;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #00FFFF30;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            animation: glow 2s infinite;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #00FFFF50;
+            background-color: #2A2D42;
+            color: #E0E0E0;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #00FFFF;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00FFFF, #00BFFF);
+            color: #0D0F1E;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: 0.5s;
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #4A4D6D, #2A2D42);
+            color: #E0E0E0;
+        }
+
+        .fuel-gauge {
+            width: 80px;
+            height: 40px;
+            border: 2px solid #00FFFF50;
+            border-radius: 40px 40px 0 0;
+            position: relative;
+            margin: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 5px;
+            font-size: 0.7rem;
+            transition: all 0.3s;
+        }
+
+        .fuel-gauge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .fuel-gauge.selected {
+            background-color: #00FFFF30;
+            border-color: #00FFFF;
+            animation: glow 2s infinite;
+        }
+
+        .tire-status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #00FFFF50;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            min-width: 80px;
+            transition: all 0.3s;
+        }
+
+        .tire-status:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .tire-status.selected {
+            background-color: #00FFFF30;
+            border-color: #00FFFF;
+            animation: glow 2s infinite;
+        }
+
+        .tire-status i {
+            font-size: 1.5em;
+            margin-bottom: 8px;
+            transition: transform 0.3s;
+        }
+
+        .tire-status:hover i {
+            transform: scale(1.2);
+        }
+
+        .vehicle-image {
+            max-width: 100%;
+            max-height: 500px;
+            height: auto;
+            opacity: 1;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.18), 0 1.5px 8px 0 rgba(0,255,255,0.10);
+            background: #fff;
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #00bfff33;
+            transition: all 0.3s;
+            object-fit: contain;
+        }
+
+        .vehicle-image:hover {
+            opacity: 1;
+            transform: scale(1.02);
+        }
+
+        .damage-label {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #FF6B6B;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 5px #FF6B6B;
+        }
+
+        .damage-label:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px #FF6B6B;
+        }
+
+        .damage-checkbox:checked + .damage-label {
+            background-color: #FF6B6B;
+            transform: scale(1.2);
+            box-shadow: 0 0 15px #FF6B6B;
+            animation: glow 2s infinite;
+        }
+
+        .equipamento-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background-color: #2A2D42;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .equipamento-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .equipamento-item button {
+            color: #FF6B6B;
+            transition: all 0.3s;
+        }
+
+        .equipamento-item button:hover {
+            transform: scale(1.2);
+            color: #FF4444;
+        }
+
+        @media (max-width: 768px) {
+            .card-title {
+                font-size: 1.25em;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .grid-cols-custom {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            .tire-status {
+                min-width: 70px;
+                padding: 8px;
+            }
+            .fuel-gauge {
+                width: 70px;
+                height: 35px;
+                font-size: 0.6rem;
+            }
+            .damage-label {
+                width: 15px;
+                height: 15px;
+            }
+            .vehicle-image {
+                max-width: 98vw;
+                max-height: 220px;
+            }
+            .vehicle-diagram-container {
+                min-height: 160px;
+                padding: 4px;
+            }
+        }
+
+        .signature-pad-container {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            background-color: #2A2D42;
+            border: 2px solid #00FFFF50;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .signature-pad {
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .signature-pad-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .signature-pad-buttons button {
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .signature-pad-buttons button:hover {
+            transform: translateY(-2px);
+        }
+
+        .signature-pad-buttons .clear-btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF4444);
+            color: white;
+        }
+
+        .signature-pad-buttons .save-btn {
+            background: linear-gradient(45deg, #00FFFF, #00BFFF);
+            color: #0D0F1E;
+        }
+
+        .signature-pad-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 0.9em;
+            pointer-events: none;
+        }
+
+        .signature-pad-container.has-signature .signature-pad-placeholder {
+            display: none;
+        }
+
+        .vehicle-diagram-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            min-height: 300px;
+            background: none;
+            border-radius: 12px;
+            padding: 10px;
+            transition: all 0.3s;
+        }
+
+        #previewImg {
+            max-width: 100%;
+            max-height: 500px;
+            height: auto;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.18);
+            margin: 0 auto;
+            display: block;
+        }
+
+        #imagePreview {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .marker {
+            position: absolute;
+            z-index: 20;
+            transform: translate(-50%, -50%);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .marker:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .marker.ok {
+            border: 3px solid #00FF88;
+            background: rgba(0,255,136,0.7);
+            box-shadow: 0 0 10px #00FF88;
+        }
+
+        .marker.dano {
+            border: 3px solid #FF4444;
+            background: rgba(255,68,68,0.7);
+            box-shadow: 0 0 10px #FF4444;
+        }
+
+        .marker-tooltip {
+            position: absolute;
+            z-index: 30;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .marker:hover .marker-tooltip {
+            opacity: 1;
+        }
+
+        .marker-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-weight: bold;
+            font-size: 12px;
+            text-shadow: 0 0 2px white;
+        }
+
+        .thumbnails-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .thumbnail {
+            position: relative;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .thumbnail.active {
+            border-color: #00FFFF;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .thumbnail img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .thumbnail img:hover {
+            transform: scale(1.1);
+        }
+
+        .thumbnail button {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .thumbnail button:hover {
+            background: rgba(255, 0, 0, 1);
+        }
+
+        .marker-styles {
+            position: absolute;
+            z-index: 20;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .marker-styles:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        .marker-styles.ok {
+            border: 3px solid #00FF88;
+            background: rgba(0,255,136,0.7);
+            box-shadow: 0 0 10px #00FF88;
+        }
+
+        .marker-styles.dano {
+            border: 3px solid #FF4444;
+            background: rgba(255,68,68,0.7);
+            box-shadow: 0 0 10px #FF4444;
+        }
+
+        .marker-styles-tooltip {
+            position: absolute;
+            z-index: 30;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .marker-styles:hover .marker-styles-tooltip {
+            opacity: 1;
+        }
+
+        .marker-styles-number {
+            color: #000;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 0 0 2px white;
+        }
+
+        .vehicle-diagram-container {
+            position: relative;
+            min-height: 300px;
+            background: #1A1C2D;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .vehicle-image {
+            max-width: 100%;
+            max-height: 500px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="text-center py-6">
+            <h1 class="text-4xl font-bold text-cyan-400 tracking-wider animate-pulse">
+                <i class="fas fa-truck-pickup mr-3"></i>CHECKLIST DE VEÍCULO
+            </h1>
+        </header>
+
+        <form id="vehicleChecklistForm">
+            <div class="card">
+                <h2 class="card-title">Informações Gerais</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="vehicleType">Tipo de Veículo:</label>
+                        <select id="vehicleType" name="vehicleType">
+                            <option value="">Selecione...</option>
+                            <option value="carro_passeio">Carro de Passeio</option>
+                            <option value="caminhao">Caminhão</option>
+                            <option value="moto">Moto</option>
+                            <option value="retroescavadeira">Retroescavadeira</option>
+                            <option value="mini_escavadeira">Mini Escavadeira</option>
+                            <option value="escovadeira">Escovadeira</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="vehiclePlate">Placa do Veículo:</label>
+                        <input type="text" id="vehiclePlate" name="vehiclePlate" placeholder="AAA-0000">
+                    </div>
+                    <div>
+                        <label for="checklistDate">Data:</label>
+                        <input type="date" id="checklistDate" name="checklistDate">
+                    </div>
+                    <div>
+                        <label for="driverName">Nome do Motorista:</label>
+                        <input type="text" id="driverName" name="driverName" placeholder="Nome completo">
+                    </div>
+                    <div>
+                        <label for="inspectorName">Nome do Conferente:</label>
+                        <input type="text" id="inspectorName" name="inspectorName" placeholder="Nome completo">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Combustível</h2>
+                <div class="flex flex-wrap justify-around gap-2" id="fuelLevelContainer">
+                    <div class="fuel-gauge" data-value="empty" onclick="selectFuel(this)">Vazio</div>
+                    <div class="fuel-gauge" data-value="1/4" onclick="selectFuel(this)">1/4</div>
+                    <div class="fuel-gauge" data-value="1/2" onclick="selectFuel(this)">1/2</div>
+                    <div class="fuel-gauge" data-value="3/4" onclick="selectFuel(this)">3/4</div>
+                    <div class="fuel-gauge" data-value="full" onclick="selectFuel(this)">Cheio</div>
+                </div>
+                <input type="hidden" id="fuelLevel" name="fuelLevel">
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Pneus</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                        <h3 class="font-semibold mb-2 text-cyan-300">Pneus Dianteiros</h3>
+                        <div class="grid grid-cols-3 gap-2 tire-section" data-tire-group="frontTires">
+                            <div class="tire-status" data-value="novos" onclick="selectTireStatus(this, 'frontTires')"><i class="fas fa-star"></i>Novos</div>
+                            <div class="tire-status" data-value="bons" onclick="selectTireStatus(this, 'frontTires')"><i class="fas fa-thumbs-up"></i>Bons</div>
+                            <div class="tire-status" data-value="ruins" onclick="selectTireStatus(this, 'frontTires')"><i class="fas fa-thumbs-down"></i>Ruins</div>
+                        </div>
+                        <input type="hidden" name="frontTires" id="frontTires">
+                    </div>
+                    <div>
+                        <h3 class="font-semibold mb-2 text-cyan-300">Pneus Traseiros</h3>
+                        <div class="grid grid-cols-3 gap-2 tire-section" data-tire-group="rearTires">
+                            <div class="tire-status" data-value="novos" onclick="selectTireStatus(this, 'rearTires')"><i class="fas fa-star"></i>Novos</div>
+                            <div class="tire-status" data-value="bons" onclick="selectTireStatus(this, 'rearTires')"><i class="fas fa-thumbs-up"></i>Bons</div>
+                            <div class="tire-status" data-value="ruins" onclick="selectTireStatus(this, 'rearTires')"><i class="fas fa-thumbs-down"></i>Ruins</div>
+                        </div>
+                        <input type="hidden" name="rearTires" id="rearTires">
+                    </div>
+                    <div>
+                        <h3 class="font-semibold mb-2 text-cyan-300">Estepe</h3>
+                         <div class="grid grid-cols-3 gap-2 tire-section" data-tire-group="spareTire">
+                            <div class="tire-status" data-value="novos" onclick="selectTireStatus(this, 'spareTire')"><i class="fas fa-star"></i>Novos</div>
+                            <div class="tire-status" data-value="bons" onclick="selectTireStatus(this, 'spareTire')"><i class="fas fa-thumbs-up"></i>Bons</div>
+                            <div class="tire-status" data-value="ruins" onclick="selectTireStatus(this, 'spareTire')"><i class="fas fa-thumbs-down"></i>Ruins</div>
+                        </div>
+                        <input type="hidden" name="spareTire" id="spareTire">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Acessórios / Equipamentos</h2>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span>Tem Extintor?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="extintor" value="sim"> Sim</label>
+                            <label><input type="radio" name="extintor" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Tem Documento?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="documento" value="sim"> Sim</label>
+                            <label><input type="radio" name="documento" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Tem Manual Veíc.?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="manual" value="sim"> Sim</label>
+                            <label><input type="radio" name="manual" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                     <div class="flex justify-between items-center">
+                        <span>Tacógrafo?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="tacografo" value="sim"> Sim</label>
+                            <label><input type="radio" name="tacografo" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Cintos de Segurança S/ Danos?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="cintos" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="cintos" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Bancos S/ Danos?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="bancos" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="bancos" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Tem Estepe (além do item Pneus)?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="estepeAcessorio" value="sim"> Sim</label>
+                            <label><input type="radio" name="estepeAcessorio" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Tem Chave de Rodas?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="chaveRodas" value="sim"> Sim</label>
+                            <label><input type="radio" name="chaveRodas" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Tem Macaco?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="macaco" value="sim"> Sim</label>
+                            <label><input type="radio" name="macaco" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Tem Triângulo?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="triangulo" value="sim"> Sim</label>
+                            <label><input type="radio" name="triangulo" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                     <div class="flex justify-between items-center">
+                        <span>Tem Danos no Retrovisor?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="danosRetrovisor" value="sim"> Sim</label>
+                            <label><input type="radio" name="danosRetrovisor" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Para-brisa c/ Trinca?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="parabrisaTrinca" value="sim"> Sim</label>
+                            <label><input type="radio" name="parabrisaTrinca" value="nao" checked> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Sist. Iluminação Int. Funcionando?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="iluminacaoInterna" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="iluminacaoInterna" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Sist. Iluminação Ext. Funcionando?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="iluminacaoExterna" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="iluminacaoExterna" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Limpeza Interna OK?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="limpezaInterna" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="limpezaInterna" value="nao"> Não</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Lataria / Vistoria Externa (Marque os Danos)</h2>
+                <div class="flex flex-col items-center mb-4">
+                    <div class="w-full max-w-2xl bg-gray-800 rounded-lg p-4 mb-4">
+                        <div class="flex flex-col items-center gap-4">
+                            <span class="text-cyan-300 font-semibold">Selecione o tipo de marcação:</span>
+                            <div class="flex gap-4">
+                                <button type="button" id="btnOk" class="btn btn-secondary flex items-center gap-2" style="background:linear-gradient(45deg,#00FF88,#00BFFF);color:#0D0F1E;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>OK</span>
+                                </button>
+                                <button type="button" id="btnDano" class="btn btn-secondary flex items-center gap-2" style="background:linear-gradient(45deg,#FF6B6B,#FF4444);color:#fff;">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <span>Dano</span>
+                                </button>
+                            </div>
+                            <div class="w-full max-w-md">
+                                <input type="text" id="markerName" placeholder="Digite o nome/descrição da marcação" class="w-full">
+                                <small class="text-gray-400 mt-1 block">Pressione Enter para adicionar a marcação</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full max-w-2xl bg-gray-800 rounded-lg p-4">
+                        <label class="block text-cyan-300 font-semibold mb-2">Adicionar Foto do Dano:</label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="file" id="damageImage" name="damageImage" accept=".jpg,.jpeg" class="hidden">
+                            <button type="button" onclick="document.getElementById('damageImage').click()" class="btn btn-secondary flex items-center gap-2">
+                                <i class="fas fa-upload"></i>
+                                <span>Selecionar Imagem</span>
+                            </button>
+                            <button type="button" onclick="openCamera()" class="btn btn-secondary flex items-center gap-2">
+                                <i class="fas fa-camera"></i>
+                                <span>Tirar Foto</span>
+                            </button>
+                            <span id="selectedImageName" class="text-gray-400"></span>
+                        </div>
+
+                        <div id="cameraContainer" class="mt-4 hidden">
+                            <div class="relative">
+                                <video id="cameraPreview" class="w-full max-w-md rounded-lg shadow-lg mb-2" autoplay playsinline></video>
+                                <div class="absolute top-2 right-2 bg-black bg-opacity-50 rounded-full p-2">
+                                    <button type="button" onclick="toggleCamera()" class="text-white">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="capturePhoto()" class="btn btn-secondary flex items-center gap-2">
+                                    <i class="fas fa-camera-retro"></i>
+                                    <span>Capturar</span>
+                                </button>
+                                <button type="button" onclick="closeCamera()" class="btn btn-danger flex items-center gap-2">
+                                    <i class="fas fa-times"></i>
+                                    <span>Cancelar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="imagePreview" class="mt-4 hidden">
+                            <div class="relative">
+                                <img id="previewImg" class="max-w-full h-auto rounded-lg shadow-lg" alt="Preview da imagem">
+                                <button type="button" onclick="removeImage()" class="btn btn-danger absolute top-2 right-2 flex items-center gap-2">
+                                    <i class="fas fa-trash"></i>
+                                    <span>Remover</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vehicle-diagram-container" id="vehicleDiagram" style="touch-action: none;">
+                    <div class="empty-state text-center p-8 bg-gray-800 rounded-lg w-full">
+                        <i class="fas fa-camera text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">Adicione uma foto para marcar os danos</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label for="externalObservations" class="block text-cyan-300 font-semibold mb-2">Observações da Lataria:</label>
+                    <textarea id="externalObservations" name="externalObservations" rows="3" placeholder="Descreva outros danos ou observações..." class="w-full"></textarea>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Equipamentos do Veículo</h2>
+                <div class="space-y-3">
+                    <div class="flex flex-col">
+                        <label for="equipamentos">Lista de Equipamentos:</label>
+                        <div class="flex gap-2 mb-2">
+                            <input type="text" id="novoEquipamento" class="flex-grow" placeholder="Adicionar novo equipamento">
+                            <button type="button" onclick="adicionarEquipamento()" class="btn btn-secondary">
+                                <i class="fas fa-plus"></i> Adicionar
+                            </button>
+                        </div>
+                        <div id="listaEquipamentos" class="space-y-2">
+                            <!-- Equipamentos serão adicionados aqui dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="typeSpecificQuestionsCard">
+                <h2 class="card-title">Perguntas por Tipo de Veículo</h2>
+                <div class="space-y-4">
+                    <div class="type-question-group" data-vehicle-types="carro_passeio">
+                        <h3 class="font-semibold text-cyan-300">Carro de Passeio</h3>
+                        <div class="flex justify-between items-center">
+                            <span>Ar condicionado funcionando?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="carroArCondicionado" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="carroArCondicionado" value="nao"> Não</label>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Som / Rádio funcionando?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="carroSom" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="carroSom" value="nao"> Não</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="type-question-group" data-vehicle-types="caminhao">
+                        <h3 class="font-semibold text-cyan-300">Caminhão</h3>
+                        <div class="flex justify-between items-center">
+                            <span>Freios do reboque OK?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="caminhaoFreioReboque" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="caminhaoFreioReboque" value="nao"> Não</label>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Carroceria / Caçamba OK?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="caminhaoCarroceria" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="caminhaoCarroceria" value="nao"> Não</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="type-question-group" data-vehicle-types="moto">
+                        <h3 class="font-semibold text-cyan-300">Moto</h3>
+                        <div class="flex justify-between items-center">
+                            <span>Luzes / Farol OK?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="motoLuzes" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="motoLuzes" value="nao"> Não</label>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Buzina OK?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="motoBuzina" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="motoBuzina" value="nao"> Não</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="type-question-group" data-vehicle-types="retroescavadeira,mini_escavadeira">
+                        <h3 class="font-semibold text-cyan-300">Retro / Mini Escavadeira</h3>
+                        <div class="flex justify-between items-center">
+                            <span>Nível de óleo hidráulico OK?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="escavadeiraOleoHidraulico" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="escavadeiraOleoHidraulico" value="nao"> Não</label>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Esteiras / Rodas livres OK?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="escavadeiraEsteiras" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="escavadeiraEsteiras" value="nao"> Não</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="type-question-group" data-vehicle-types="escovadeira">
+                        <h3 class="font-semibold text-cyan-300">Escovadeira</h3>
+                        <div class="flex justify-between items-center">
+                            <span>Escovas / rolos funcionando?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="escovadeiraEscovas" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="escovadeiraEscovas" value="nao"> Não</label>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Tanque de água cheio?</span>
+                            <div class="radio-group">
+                                <label><input type="radio" name="escovadeiraAgua" value="sim" checked> Sim</label>
+                                <label><input type="radio" name="escovadeiraAgua" value="nao"> Não</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Motor</h2>
+                 <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span>Óleo Motor Completo?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="oleoMotor" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="oleoMotor" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Nível da Água no Radiador OK?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="aguaRadiador" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="aguaRadiador" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Nível do Óleo de Direção Hidráulica OK?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="oleoDirecao" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="oleoDirecao" value="nao"> Não</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Nível de Óleo de Freio OK?</span>
+                        <div class="radio-group">
+                            <label><input type="radio" name="oleoFreio" value="sim" checked> Sim</label>
+                            <label><input type="radio" name="oleoFreio" value="nao"> Não</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Observações Finais e Assinaturas</h2>
+                <div>
+                    <label for="generalObservations">Observações Gerais:</label>
+                    <textarea id="generalObservations" name="generalObservations" rows="4" placeholder="Outras observações relevantes..."></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div>
+                        <label for="signatureDriver">Assinatura do Motorista:</label>
+                        <div class="signature-pad-container" id="signatureDriverContainer">
+                            <canvas id="signatureDriverPad" class="signature-pad"></canvas>
+                            <div class="signature-pad-placeholder">Assine aqui</div>
+                        </div>
+                        <div class="signature-pad-buttons">
+                            <button type="button" class="clear-btn" onclick="clearSignature('driver')">
+                                <i class="fas fa-eraser mr-2"></i>Limpar
+                            </button>
+                        </div>
+                        <input type="hidden" id="signatureDriverData" name="signatureDriverData">
+                    </div>
+                    <div>
+                        <label for="signatureInspector">Assinatura do Conferente:</label>
+                        <div class="signature-pad-container" id="signatureInspectorContainer">
+                            <canvas id="signatureInspectorPad" class="signature-pad"></canvas>
+                            <div class="signature-pad-placeholder">Assine aqui</div>
+                        </div>
+                        <div class="signature-pad-buttons">
+                            <button type="button" class="clear-btn" onclick="clearSignature('inspector')">
+                                <i class="fas fa-eraser mr-2"></i>Limpar
+                            </button>
+                        </div>
+                        <input type="hidden" id="signatureInspectorData" name="signatureInspectorData">
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-8 mb-4 flex justify-center gap-4">
+                <button type="button" id="generatePdfBtn" class="btn">
+                    <i class="fas fa-file-pdf mr-2"></i>Gerar Relatório PDF
+                </button>
+                <button type="button" id="sendWhatsAppBtn" class="btn" style="background: linear-gradient(45deg, #25D366, #128C7E);">
+                    <i class="fab fa-whatsapp mr-2"></i>Enviar por WhatsApp
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Set current date
+        document.getElementById('checklistDate').valueAsDate = new Date();
+
+        // Fuel selection
+        function selectFuel(element) {
+            document.querySelectorAll('#fuelLevelContainer .fuel-gauge').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('fuelLevel').value = element.dataset.value;
+        }
+
+        // Tire status selection
+        function selectTireStatus(element, groupName) {
+            element.closest('.tire-section').querySelectorAll('.tire-status').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById(groupName).value = element.dataset.value;
+        }
+
+        // Variáveis globais
+        let uploadedImages = []; // Array para armazenar múltiplas imagens
+        let stream = null;
+        let currentCamera = 'environment';
+        let currentMarkType = 'ok';
+        let damageMarkers = [];
+        let currentImageIndex = -1; // Índice da imagem atual
+
+        // Elementos do DOM
+        const damageImageInput = document.getElementById('damageImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const selectedImageName = document.getElementById('selectedImageName');
+        const cameraContainer = document.getElementById('cameraContainer');
+        const cameraPreview = document.getElementById('cameraPreview');
+        const vehicleDiagram = document.getElementById('vehicleDiagram');
+        const btnOk = document.getElementById('btnOk');
+        const btnDano = document.getElementById('btnDano');
+        const vehicleTypeSelector = document.getElementById('vehicleType');
+
+        function updateVehicleTypeQuestions() {
+            const selected = vehicleTypeSelector.value;
+            document.querySelectorAll('.type-question-group').forEach(group => {
+                const types = (group.dataset.vehicleTypes || '').split(',').map(v => v.trim());
+                const visible = types.includes(selected);
+                group.style.display = visible ? '' : 'none';
+            });
+        }
+
+        vehicleTypeSelector.addEventListener('change', updateVehicleTypeQuestions);
+        updateVehicleTypeQuestions();
+
+        // Adicionar container para miniaturas
+        const thumbnailsContainer = document.createElement('div');
+
+        thumbnailsContainer.className = 'thumbnails-container flex flex-wrap gap-2 mt-4';
+        vehicleDiagram.parentNode.insertBefore(thumbnailsContainer, vehicleDiagram.nextSibling);
+
+        // Função para atualizar a imagem no diagrama
+        function updateVehicleDiagram(imageUrl, index) {
+            // Remover o estado vazio se existir
+            const emptyState = vehicleDiagram.querySelector('.empty-state');
+            if (emptyState) {
+                vehicleDiagram.removeChild(emptyState);
+            }
+
+            // Criar ou atualizar a imagem
+            let vehicleDamageImage = vehicleDiagram.querySelector('#vehicleDamageImage');
+            if (!vehicleDamageImage) {
+                vehicleDamageImage = document.createElement('img');
+                vehicleDamageImage.id = 'vehicleDamageImage';
+                vehicleDamageImage.className = 'vehicle-image';
+                vehicleDiagram.appendChild(vehicleDamageImage);
+            }
+            
+            vehicleDamageImage.src = imageUrl;
+            currentImageIndex = index;
+
+            // Atualizar miniaturas
+            updateThumbnails();
+        }
+
+        // Função para atualizar miniaturas
+        function updateThumbnails() {
+            thumbnailsContainer.innerHTML = '';
+            uploadedImages.forEach((image, index) => {
+                const thumbnail = document.createElement('div');
+                thumbnail.className = `thumbnail relative ${index === currentImageIndex ? 'active' : ''}`;
+                thumbnail.innerHTML = `
+                    <img src="${image.url}" class="w-20 h-20 object-cover rounded cursor-pointer" onclick="switchImage(${index})">
+                    <button class="absolute top-0 right-0 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center" onclick="removeImage(${index})">×</button>
+                `;
+                thumbnailsContainer.appendChild(thumbnail);
+            });
+        }
+
+        // Função para trocar de imagem
+        function switchImage(index) {
+            if (index >= 0 && index < uploadedImages.length) {
+                updateVehicleDiagram(uploadedImages[index].url, index);
+                // Atualizar marcações para a imagem atual
+                damageMarkers = uploadedImages[index].markers || [];
+                updateMarkers();
+            }
+        }
+
+        // Configuração dos botões de marcação
+        btnOk.onclick = () => {
+            currentMarkType = 'ok';
+            btnOk.classList.add('ring-4','ring-green-400');
+            btnDano.classList.remove('ring-4','ring-red-400');
+        };
+        btnDano.onclick = () => {
+            currentMarkType = 'dano';
+            btnDano.classList.add('ring-4','ring-red-400');
+            btnOk.classList.remove('ring-4','ring-green-400');
+        };
+        btnOk.classList.add('ring-4','ring-green-400');
+
+        // Adicionar evento de tecla para o campo de nome da marcação
+        document.getElementById('markerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const rect = vehicleDiagram.getBoundingClientRect();
+                const x = 0.5; // Centro da imagem
+                const y = 0.5; // Centro da imagem
+                addMarker(x, y, currentMarkType);
+            }
+        });
+
+        // Adicionar evento de clique para marcar na imagem
+        vehicleDiagram.addEventListener('click', function(e) {
+            if (currentImageIndex < 0) return;
+
+            const rect = vehicleDiagram.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
+            
+            // Verificar se o clique foi dentro da área da imagem
+            if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+                addMarker(x, y, currentMarkType);
+            }
+        });
+
+        // Função para adicionar marcação
+        function addMarker(x, y, type) {
+            if (currentImageIndex < 0) {
+                alert('Por favor, adicione uma imagem primeiro.');
+                return;
+            }
+
+            const markerName = document.getElementById('markerName').value.trim();
+            if (!markerName) {
+                alert('Por favor, adicione uma descrição para a marcação.');
+                return;
+            }
+
+            const markerNumber = damageMarkers.length + 1;
+            const marker = {
+                x,
+                y,
+                type,
+                name: markerName,
+                number: markerNumber
+            };
+
+            damageMarkers.push(marker);
+            uploadedImages[currentImageIndex].markers = damageMarkers;
+            updateMarkers();
+            
+            // Limpar o campo de nome após adicionar a marcação
+            document.getElementById('markerName').value = '';
+        }
+
+        // Função para atualizar números das marcações
+        function updateMarkerNumbers() {
+            damageMarkers.forEach((marker, index) => {
+                const numberLabel = vehicleDiagram.querySelector('.marker-number');
+                if (numberLabel) {
+                    numberLabel.textContent = index + 1;
+                    marker.number = index + 1;
+                }
+            });
+        }
+
+        // Função para atualizar marcações na tela
+        function updateMarkers() {
+            // Remover marcações existentes
+            const existingMarkers = vehicleDiagram.querySelectorAll('.marker');
+            existingMarkers.forEach(marker => marker.remove());
+
+            // Adicionar marcações da imagem atual
+            damageMarkers.forEach(marker => {
+                const markerElement = document.createElement('div');
+                markerElement.className = `marker ${marker.type}`;
+                markerElement.style.left = `${marker.x * 100}%`;
+                markerElement.style.top = `${marker.y * 100}%`;
+
+                const tooltip = document.createElement('div');
+                tooltip.className = 'marker-tooltip';
+                tooltip.style.left = '50%';
+                tooltip.style.top = '-30px';
+                tooltip.style.transform = 'translateX(-50%)';
+                tooltip.textContent = marker.name;
+                markerElement.appendChild(tooltip);
+
+                const numberLabel = document.createElement('div');
+                numberLabel.className = 'marker-number';
+                numberLabel.textContent = marker.number;
+                markerElement.appendChild(numberLabel);
+
+                markerElement.onclick = function(e) {
+                    e.stopPropagation(); // Impedir que o clique propague para o container
+                    vehicleDiagram.removeChild(markerElement);
+                    damageMarkers = damageMarkers.filter(m => m !== marker);
+                    updateMarkerNumbers();
+                    // Atualizar marcações na imagem atual
+                    if (currentImageIndex >= 0) {
+                        uploadedImages[currentImageIndex].markers = damageMarkers;
+                    }
+                };
+
+                vehicleDiagram.appendChild(markerElement);
+            });
+        }
+
+        // Adicionar estilos CSS para melhorar a visibilidade dos marcadores
+        const markerStyles = document.createElement('style');
+        markerStyles.textContent = `
+            .marker {
+                position: absolute;
+                z-index: 20;
+                transform: translate(-50%, -50%);
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                cursor: pointer;
+                transition: all 0.3s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .marker:hover {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+
+            .marker.ok {
+                border: 3px solid #00FF88;
+                background: rgba(0,255,136,0.7);
+                box-shadow: 0 0 10px #00FF88;
+            }
+
+            .marker.dano {
+                border: 3px solid #FF4444;
+                background: rgba(255,68,68,0.7);
+                box-shadow: 0 0 10px #FF4444;
+            }
+
+            .marker-tooltip {
+                position: absolute;
+                z-index: 30;
+                background: rgba(0,0,0,0.8);
+                color: white;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                white-space: nowrap;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.3s;
+                top: -30px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .marker:hover .marker-tooltip {
+                opacity: 1;
+            }
+
+            .marker-number {
+                color: #000;
+                font-weight: bold;
+                font-size: 14px;
+                text-shadow: 0 0 2px white;
+            }
+
+            .vehicle-diagram-container {
+                position: relative;
+                min-height: 300px;
+                background: #1A1C2D;
+                border-radius: 12px;
+                padding: 10px;
+                margin-bottom: 20px;
+            }
+
+            .vehicle-image {
+                max-width: 100%;
+                max-height: 500px;
+                height: auto;
+                display: block;
+                margin: 0 auto;
+                border-radius: 8px;
+            }
+        `;
+        document.head.appendChild(markerStyles);
+
+        // PDF Generation
+        document.getElementById('generatePdfBtn').addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const form = document.getElementById('vehicleChecklistForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            // Coletar todos os dados do sistema
+            const systemData = {
+                // Informações Gerais
+                vehicleType: document.getElementById('vehicleType').value,
+                vehiclePlate: document.getElementById('vehiclePlate').value,
+                checklistDate: document.getElementById('checklistDate').value,
+                driverName: document.getElementById('driverName').value,
+                inspectorName: document.getElementById('inspectorName').value,
+
+                // Combustível
+                fuelLevel: document.getElementById('fuelLevel').value,
+
+                // Pneus
+                frontTires: document.getElementById('frontTires').value,
+                rearTires: document.getElementById('rearTires').value,
+                spareTire: document.getElementById('spareTire').value,
+
+                // Acessórios
+                extintor: document.querySelector('input[name="extintor"]:checked')?.value,
+                documento: document.querySelector('input[name="documento"]:checked')?.value,
+                manual: document.querySelector('input[name="manual"]:checked')?.value,
+                tacografo: document.querySelector('input[name="tacografo"]:checked')?.value,
+                cintos: document.querySelector('input[name="cintos"]:checked')?.value,
+                bancos: document.querySelector('input[name="bancos"]:checked')?.value,
+                estepeAcessorio: document.querySelector('input[name="estepeAcessorio"]:checked')?.value,
+                chaveRodas: document.querySelector('input[name="chaveRodas"]:checked')?.value,
+                macaco: document.querySelector('input[name="macaco"]:checked')?.value,
+                triangulo: document.querySelector('input[name="triangulo"]:checked')?.value,
+                danosRetrovisor: document.querySelector('input[name="danosRetrovisor"]:checked')?.value,
+                parabrisaTrinca: document.querySelector('input[name="parabrisaTrinca"]:checked')?.value,
+                iluminacaoInterna: document.querySelector('input[name="iluminacaoInterna"]:checked')?.value,
+                iluminacaoExterna: document.querySelector('input[name="iluminacaoExterna"]:checked')?.value,
+                limpezaInterna: document.querySelector('input[name="limpezaInterna"]:checked')?.value,
+
+                // Motor
+                oleoMotor: document.querySelector('input[name="oleoMotor"]:checked')?.value,
+                aguaRadiador: document.querySelector('input[name="aguaRadiador"]:checked')?.value,
+                oleoDirecao: document.querySelector('input[name="oleoDirecao"]:checked')?.value,
+                oleoFreio: document.querySelector('input[name="oleoFreio"]:checked')?.value,
+
+                // Observações
+                externalObservations: document.getElementById('externalObservations').value,
+                generalObservations: document.getElementById('generalObservations').value,
+
+                // Equipamentos
+                equipamentos: Array.from(document.getElementById('listaEquipamentos').children)
+                    .map(div => div.querySelector('span').textContent),
+
+                // Perguntas por tipo de veículo
+                carroArCondicionado: document.querySelector('input[name="carroArCondicionado"]:checked')?.value,
+                carroSom: document.querySelector('input[name="carroSom"]:checked')?.value,
+                caminhaoFreioReboque: document.querySelector('input[name="caminhaoFreioReboque"]:checked')?.value,
+                caminhaoCarroceria: document.querySelector('input[name="caminhaoCarroceria"]:checked')?.value,
+                motoLuzes: document.querySelector('input[name="motoLuzes"]:checked')?.value,
+                motoBuzina: document.querySelector('input[name="motoBuzina"]:checked')?.value,
+                escavadeiraOleoHidraulico: document.querySelector('input[name="escavadeiraOleoHidraulico"]:checked')?.value,
+                escavadeiraEsteiras: document.querySelector('input[name="escavadeiraEsteiras"]:checked')?.value,
+                escovadeiraEscovas: document.querySelector('input[name="escovadeiraEscovas"]:checked')?.value,
+                escovadeiraAgua: document.querySelector('input[name="escovadeiraAgua"]:checked')?.value,
+
+                // Imagens e Marcações
+                imagens: uploadedImages.map(img => ({
+                    url: img.url,
+                    markers: img.markers
+                })),
+
+                // Assinaturas
+                signatureDriver: document.getElementById('signatureDriverData').value,
+                signatureInspector: document.getElementById('signatureInspectorData').value,
+
+                // Data e Hora de Geração
+                generatedAt: new Date().toISOString()
+            };
+
+            // Configurações do PDF
+            doc.setProperties({
+                title: 'Checklist de Veículo',
+                subject: 'Relatório de Vistoria',
+                author: 'Sistema de Checklist',
+                keywords: 'checklist, veículo, vistoria',
+                creator: 'Sistema de Checklist'
+            });
+
+            // Configurações de estilo
+            const styles = {
+                header: {
+                    fontSize: 24,
+                    color: [0, 180, 180],
+                    align: 'center'
+                },
+                subheader: {
+                    fontSize: 14,
+                    color: [0, 180, 180],
+                    align: 'left'
+                },
+                text: {
+                    fontSize: 10,
+                    color: [50, 50, 50]
+                },
+                label: {
+                    fontSize: 10,
+                    color: [0, 0, 0],
+                    bold: true
+                },
+                value: {
+                    fontSize: 10,
+                    color: [50, 50, 50]
+                },
+                footer: {
+                    fontSize: 8,
+                    color: [100, 100, 100],
+                    align: 'center'
+                }
+            };
+
+            let yPos = 20;
+            const lineHeight = 7;
+            const margin = 15;
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const usableWidth = pageWidth - 2 * margin;
+
+            // Função para adicionar cabeçalho com logo
+            function addHeader() {
+                // Logo (se tiver)
+                // doc.addImage(logoUrl, 'PNG', margin, yPos, 30, 30);
+                
+                // Título
+                doc.setFontSize(styles.header.fontSize);
+                doc.setTextColor(...styles.header.color);
+                doc.text("CHECKLIST DE VEÍCULO", pageWidth / 2, yPos + 15, { align: 'center' });
+                
+                // Linha decorativa
+                doc.setDrawColor(0, 180, 180);
+                doc.line(margin, yPos + 25, pageWidth - margin, yPos + 25);
+                
+                yPos += 35;
+            }
+
+            // Função para adicionar rodapé
+            function addFooter() {
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(styles.footer.fontSize);
+                    doc.setTextColor(...styles.footer.color);
+                    
+                    // Linha decorativa
+                    doc.setDrawColor(0, 180, 180);
+                    doc.line(margin, doc.internal.pageSize.getHeight() - 20, pageWidth - margin, doc.internal.pageSize.getHeight() - 20);
+                    
+                    // Texto do rodapé
+                    doc.text(
+                        `Página ${i} de ${pageCount} | Gerado em: ${new Date().toLocaleString()}`,
+                        pageWidth / 2,
+                        doc.internal.pageSize.getHeight() - 10,
+                        { align: 'center' }
+                    );
+                }
+            }
+
+            // Função para adicionar seção com estilo melhorado
+            function addSection(title, items) {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                    addHeader();
+                }
+
+                // Título da seção
+                doc.setFontSize(styles.subheader.fontSize);
+                doc.setTextColor(...styles.subheader.color);
+                doc.text(title, margin, yPos);
+                yPos += lineHeight;
+
+                // Linha decorativa
+                doc.setDrawColor(0, 180, 180);
+                doc.line(margin, yPos - (lineHeight/2.5), pageWidth - margin, yPos - (lineHeight/2.5));
+                yPos += lineHeight * 0.5;
+
+                // Conteúdo da seção
+                items.forEach(item => {
+                    if (yPos > 275) {
+                        doc.addPage();
+                        yPos = 20;
+                        addHeader();
+                    }
+
+                    const value = systemData[item.key];
+                    let displayValue = '';
+
+                    if (Array.isArray(value)) {
+                        displayValue = value.join(', ');
+                    } else if (typeof value === 'object' && value !== null) {
+                        displayValue = JSON.stringify(value);
+                    } else {
+                        displayValue = value ? value.toString().toUpperCase() : 'NÃO PREENCHIDO';
+                    }
+
+                    // Fundo do item
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(margin - 2, yPos - 5, pageWidth - 2 * margin + 4, lineHeight + 2, 'F');
+                    
+                    // Label
+                    doc.setFontSize(styles.label.fontSize);
+                    doc.setTextColor(...styles.label.color);
+                    doc.text(`${item.label}:`, margin, yPos);
+                    
+                    // Valor
+                    doc.setFontSize(styles.value.fontSize);
+                    doc.setTextColor(...styles.value.color);
+                    const textLines = doc.splitTextToSize(displayValue, usableWidth - 75);
+                    doc.text(textLines, margin + 70, yPos);
+                    
+                    yPos += lineHeight * textLines.length;
+                    yPos += lineHeight * 0.3;
+                });
+                yPos += lineHeight;
+            }
+
+            // Função para adicionar imagem com marcações
+            function addImageWithMarkers(image, index) {
+                if (yPos > 200) {
+                    doc.addPage();
+                    yPos = 20;
+                    addHeader();
+                }
+
+                // Título da imagem
+                doc.setFontSize(styles.subheader.fontSize);
+                doc.setTextColor(...styles.subheader.color);
+                doc.text(`Imagem ${index + 1} com Marcações:`, margin, yPos);
+                yPos += lineHeight * 2;
+
+                // Adicionar a imagem
+                const img = new Image();
+                img.src = image.url;
+                
+                const imgWidth = 180;
+                const imgHeight = (imgWidth * img.height) / img.width;
+                
+                // Borda decorativa
+                doc.setDrawColor(0, 180, 180);
+                doc.rect(margin - 2, yPos - 2, imgWidth + 4, imgHeight + 4);
+                
+                doc.addImage(image.url, 'JPEG', margin, yPos, imgWidth, imgHeight);
+                yPos += imgHeight + lineHeight * 2;
+
+                // Adicionar marcações
+                if (image.markers && image.markers.length > 0) {
+                    doc.setFontSize(styles.text.fontSize);
+                    doc.setTextColor(...styles.text.color);
+                    doc.text(`Marcações da Imagem ${index + 1}:`, margin, yPos);
+                    yPos += lineHeight * 1.5;
+
+                    // Tabela de marcações
+                    const tableTop = yPos;
+                    const tableLeft = margin;
+                    const tableWidth = pageWidth - 2 * margin;
+                    const cellHeight = lineHeight * 1.5;
+                    const colWidth = tableWidth / 3;
+
+                    // Cabeçalho da tabela
+                    doc.setFillColor(0, 180, 180);
+                    doc.rect(tableLeft, tableTop, tableWidth, cellHeight, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.text('Número', tableLeft + 5, tableTop + cellHeight/2);
+                    doc.text('Tipo', tableLeft + colWidth + 5, tableTop + cellHeight/2);
+                    doc.text('Descrição', tableLeft + colWidth * 2 + 5, tableTop + cellHeight/2);
+
+                    // Conteúdo da tabela
+                    image.markers.forEach((marker, i) => {
+                        const rowTop = tableTop + cellHeight * (i + 1);
+                        
+                        // Linha alternada
+                        if (i % 2 === 0) {
+                            doc.setFillColor(240, 240, 240);
+                            doc.rect(tableLeft, rowTop, tableWidth, cellHeight, 'F');
+                        }
+
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(marker.number.toString(), tableLeft + 5, rowTop + cellHeight/2);
+                        doc.text(marker.type.toUpperCase(), tableLeft + colWidth + 5, rowTop + cellHeight/2);
+                        doc.text(marker.name, tableLeft + colWidth * 2 + 5, rowTop + cellHeight/2);
+                    });
+
+                    yPos += cellHeight * (image.markers.length + 1) + lineHeight * 2;
+                }
+            }
+
+            // Adicionar cabeçalho inicial
+            addHeader();
+
+            // Adicionar todas as seções
+            addSection("Informações Gerais", [
+                { label: "Tipo de Veículo", key: "vehicleType" },
+                { label: "Placa do Veículo", key: "vehiclePlate" },
+                { label: "Data", key: "checklistDate" },
+                { label: "Motorista", key: "driverName" },
+                { label: "Conferente", key: "inspectorName" }
+            ]);
+
+            addSection("Combustível", [{ label: "Nível", key: "fuelLevel" }]);
+            
+            addSection("Pneus", [
+                { label: "Dianteiros", key: "frontTires" },
+                { label: "Traseiros", key: "rearTires" },
+                { label: "Estepe", key: "spareTire" }
+            ]);
+
+            addSection("Acessórios / Equipamentos", [
+                { label: "Extintor", key: "extintor" },
+                { label: "Documento", key: "documento" },
+                { label: "Manual Veíc.", key: "manual" },
+                { label: "Tacógrafo", key: "tacografo" },
+                { label: "Cintos Seg. S/ Danos", key: "cintos" },
+                { label: "Bancos S/ Danos", key: "bancos" },
+                { label: "Estepe (Acessório)", key: "estepeAcessorio" },
+                { label: "Chave de Rodas", key: "chaveRodas" },
+                { label: "Macaco", key: "macaco" },
+                { label: "Triângulo", key: "triangulo" },
+                { label: "Danos Retrovisor", key: "danosRetrovisor" },
+                { label: "Para-brisa c/ Trinca", key: "parabrisaTrinca" },
+                { label: "Iluminação Int.", key: "iluminacaoInterna" },
+                { label: "Iluminação Ext.", key: "iluminacaoExterna" },
+                { label: "Limpeza Interna", key: "limpezaInterna" }
+            ]);
+
+            addSection("Motor", [
+                { label: "Óleo Motor", key: "oleoMotor" },
+                { label: "Água Radiador", key: "aguaRadiador" },
+                { label: "Óleo Direção", key: "oleoDirecao" },
+                { label: "Óleo Freio", key: "oleoFreio" }
+            ]);
+
+            addSection("Observações", [
+                { label: "Observações da Lataria", key: "externalObservations" },
+                { label: "Observações Gerais", key: "generalObservations" }
+            ]);
+
+            addSection("Equipamentos", [{ label: "Lista de Equipamentos", key: "equipamentos" }]);
+
+            addSection("Perguntas por Tipo de Veículo", [
+                { label: "Ar condicionado", key: "carroArCondicionado" },
+                { label: "Som / Rádio", key: "carroSom" },
+                { label: "Freio Reboque", key: "caminhaoFreioReboque" },
+                { label: "Carroceria/Caçamba", key: "caminhaoCarroceria" },
+                { label: "Luzes (Moto)", key: "motoLuzes" },
+                { label: "Buzina (Moto)", key: "motoBuzina" },
+                { label: "Óleo Hidráulico (Escavadeira)", key: "escavadeiraOleoHidraulico" },
+                { label: "Esteiras/Rodas (Escavadeira)", key: "escavadeiraEsteiras" },
+                { label: "Escovas/Rolos (Escovadeira)", key: "escovadeiraEscovas" },
+                { label: "Tanque de água (Escovadeira)", key: "escovadeiraAgua" }
+            ]);
+
+            // Adicionar imagens e marcações
+            systemData.imagens.forEach((image, index) => {
+                addImageWithMarkers(image, index);
+            });
+
+            // Adicionar assinaturas
+            function addSignatures() {
+                if (yPos > 200) {
+                    doc.addPage();
+                    yPos = 20;
+                    addHeader();
+                }
+
+                doc.setFontSize(styles.subheader.fontSize);
+                doc.setTextColor(...styles.subheader.color);
+                doc.text("Assinaturas", margin, yPos);
+                yPos += lineHeight * 2;
+
+                // Container para assinaturas
+                const signatureWidth = (pageWidth - 3 * margin) / 2;
+                const signatureHeight = 50;
+
+                // Verificar e adicionar assinatura do motorista
+                if (systemData.signatureDriver) {
+                    try {
+                        // Borda decorativa
+                        doc.setDrawColor(0, 180, 180);
+                        doc.rect(margin - 2, yPos - 2, signatureWidth + 4, signatureHeight + 4);
+                        
+                        // Adicionar assinatura
+                        doc.addImage(systemData.signatureDriver, 'PNG', margin, yPos, signatureWidth, signatureHeight);
+                        
+                        // Adicionar nome do motorista
+                        doc.setFontSize(styles.text.fontSize);
+                        doc.setTextColor(...styles.text.color);
+                        doc.text("Assinatura do Motorista", margin + signatureWidth/2, yPos + signatureHeight + 10, { align: 'center' });
+                        doc.text(systemData.driverName || "Motorista", margin + signatureWidth/2, yPos + signatureHeight + 20, { align: 'center' });
+                    } catch (error) {
+                        console.error('Erro ao adicionar assinatura do motorista:', error);
+                    }
+                }
+
+                // Verificar e adicionar assinatura do conferente
+                if (systemData.signatureInspector) {
+                    try {
+                        // Borda decorativa
+                        doc.setDrawColor(0, 180, 180);
+                        doc.rect(pageWidth - margin - signatureWidth - 2, yPos - 2, signatureWidth + 4, signatureHeight + 4);
+                        
+                        // Adicionar assinatura
+                        doc.addImage(systemData.signatureInspector, 'PNG', pageWidth - margin - signatureWidth, yPos, signatureWidth, signatureHeight);
+                        
+                        // Adicionar nome do conferente
+                        doc.setFontSize(styles.text.fontSize);
+                        doc.setTextColor(...styles.text.color);
+                        doc.text("Assinatura do Conferente", pageWidth - margin - signatureWidth/2, yPos + signatureHeight + 10, { align: 'center' });
+                        doc.text(systemData.inspectorName || "Conferente", pageWidth - margin - signatureWidth/2, yPos + signatureHeight + 20, { align: 'center' });
+                    } catch (error) {
+                        console.error('Erro ao adicionar assinatura do conferente:', error);
+                    }
+                }
+
+                yPos += signatureHeight + 40;
+            }
+
+            // Adicionar assinaturas antes do rodapé
+            addSignatures();
+
+            // Adicionar rodapé
+            addFooter();
+
+            // Salvar o PDF
+            doc.save(`checklist_veiculo_${systemData.vehiclePlate || 'semplaca'}_${systemData.checklistDate || new Date().toISOString().slice(0,10)}.pdf`);
+        });
+
+        // Adicionar animação de loading ao gerar PDF
+        document.getElementById('generatePdfBtn').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Gerando PDF...';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-file-pdf mr-2"></i>Gerar Relatório PDF';
+            }, 2000);
+        });
+
+        // Melhorar a experiência de adicionar equipamentos
+        document.getElementById('novoEquipamento').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                adicionarEquipamento();
+            }
+        });
+
+        // Initialize first fuel gauge as selected if none are
+        const firstFuelGauge = document.querySelector('#fuelLevelContainer .fuel-gauge');
+        if (firstFuelGauge && !document.getElementById('fuelLevel').value) {
+            selectFuel(firstFuelGauge);
+        }
+        
+        // Optional: Initialize default tire statuses (e.g., "bons")
+        function initializeDefaultTireStatus(groupName, defaultValue = "bons") {
+            const tireGroupElement = document.querySelector(`.tire-section[data-tire-group="${groupName}"]`);
+            if (tireGroupElement) {
+                const targetStatusElement = tireGroupElement.querySelector(`.tire-status[data-value="${defaultValue}"]`);
+                if (targetStatusElement && !document.getElementById(groupName).value) {
+                    selectTireStatus(targetStatusElement, groupName);
+                }
+            }
+        }
+        initializeDefaultTireStatus("frontTires");
+        initializeDefaultTireStatus("rearTires");
+        initializeDefaultTireStatus("spareTire");
+
+        // Inicialização dos pads de assinatura
+        let signatureDriverPad, signatureInspectorPad;
+
+        function initSignaturePads() {
+            const driverCanvas = document.getElementById('signatureDriverPad');
+            const inspectorCanvas = document.getElementById('signatureInspectorPad');
+
+            // Configurar o canvas para melhor qualidade em dispositivos móveis
+            function setupCanvas(canvas) {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+            }
+
+            setupCanvas(driverCanvas);
+            setupCanvas(inspectorCanvas);
+
+            // Inicializar os pads de assinatura
+            signatureDriverPad = new SignaturePad(driverCanvas, {
+                backgroundColor: 'rgba(42, 45, 66, 0)',
+                penColor: '#00FFFF',
+                velocityFilterWeight: 0.7,
+                minWidth: 0.5,
+                maxWidth: 2.5,
+                throttle: 16
+            });
+
+            signatureInspectorPad = new SignaturePad(inspectorCanvas, {
+                backgroundColor: 'rgba(42, 45, 66, 0)',
+                penColor: '#00FFFF',
+                velocityFilterWeight: 0.7,
+                minWidth: 0.5,
+                maxWidth: 2.5,
+                throttle: 16
+            });
+
+            // Adicionar eventos para atualizar o estado do placeholder e salvar automaticamente
+            [signatureDriverPad, signatureInspectorPad].forEach((pad, index) => {
+                const type = index === 0 ? 'driver' : 'inspector';
+                const container = document.getElementById(`signature${type.charAt(0).toUpperCase() + type.slice(1)}Container`);
+                
+                pad.addEventListener('beginStroke', () => {
+                    container.classList.add('has-signature');
+                });
+
+                pad.addEventListener('endStroke', () => {
+                    if (!pad.isEmpty()) {
+                        saveSignature(type);
+                    }
+                });
+            });
+        }
+
+        // Função para limpar assinatura
+        function clearSignature(type) {
+            const pad = type === 'driver' ? signatureDriverPad : signatureInspectorPad;
+            const container = document.getElementById(`signature${type.charAt(0).toUpperCase() + type.slice(1)}Container`);
+            const input = document.getElementById(`signature${type.charAt(0).toUpperCase() + type.slice(1)}Data`);
+            
+            pad.clear();
+            container.classList.remove('has-signature');
+            input.value = '';
+        }
+
+        // Função para salvar assinatura
+        function saveSignature(type) {
+            const pad = type === 'driver' ? signatureDriverPad : signatureInspectorPad;
+            const input = document.getElementById(`signature${type.charAt(0).toUpperCase() + type.slice(1)}Data`);
+            const container = document.getElementById(`signature${type.charAt(0).toUpperCase() + type.slice(1)}Container`);
+            
+            if (pad.isEmpty()) {
+                return;
+            }
+
+            try {
+                const signatureData = pad.toDataURL('image/png');
+                input.value = signatureData;
+                container.classList.add('has-signature');
+                
+                // Feedback visual sutil
+                container.style.boxShadow = '0 0 10px rgba(0, 255, 255, 0.5)';
+                setTimeout(() => {
+                    container.style.boxShadow = '';
+                }, 1000);
+            } catch (error) {
+                console.error('Erro ao salvar assinatura:', error);
+            }
+        }
+
+        // Inicializar os pads de assinatura quando o documento estiver pronto
+        document.addEventListener('DOMContentLoaded', initSignaturePads);
+
+        // Função para adicionar equipamento
+        function adicionarEquipamento() {
+            const input = document.getElementById('novoEquipamento');
+            const lista = document.getElementById('listaEquipamentos');
+            const equipamento = input.value.trim();
+            
+            if (equipamento) {
+                const div = document.createElement('div');
+                div.className = 'equipamento-item';
+                div.innerHTML = `
+                    <span>${equipamento}</span>
+                    <button type="button" onclick="removerEquipamento(this)" class="text-red-400 hover:text-red-300">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                lista.appendChild(div);
+                input.value = '';
+                
+                // Adicionar animação
+                div.style.opacity = '0';
+                div.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    div.style.opacity = '1';
+                    div.style.transform = 'translateX(0)';
+                }, 10);
+            }
+        }
+
+        // Função para remover equipamento
+        function removerEquipamento(button) {
+            const item = button.parentElement;
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(20px)';
+            setTimeout(() => {
+                item.remove();
+            }, 300);
+        }
+
+        // Função para remover imagem
+        function removeImage(index) {
+            if (index >= 0 && index < uploadedImages.length) {
+                uploadedImages.splice(index, 1);
+                if (uploadedImages.length === 0) {
+                    // Se não houver mais imagens, mostrar estado vazio
+                    const emptyState = document.createElement('div');
+                    emptyState.className = 'empty-state text-center p-8 bg-gray-800 rounded-lg w-full';
+                    emptyState.innerHTML = `
+                        <i class="fas fa-camera text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">Adicione uma foto para marcar os danos</p>
+                    `;
+                    vehicleDiagram.innerHTML = '';
+                    vehicleDiagram.appendChild(emptyState);
+                    currentImageIndex = -1;
+                    damageMarkers = [];
+                } else {
+                    // Mostrar a imagem anterior ou a próxima
+                    const newIndex = Math.min(index, uploadedImages.length - 1);
+                    switchImage(newIndex);
+                }
+                updateThumbnails();
+            }
+        }
+
+        // Evento para upload de imagem
+        damageImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (!file.type.match('image/jpeg')) {
+                    alert('Por favor, selecione apenas imagens no formato JPG.');
+                    this.value = '';
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('A imagem deve ter no máximo 5MB.');
+                    this.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newImage = {
+                        url: e.target.result,
+                        file: file,
+                        markers: []
+                    };
+                    uploadedImages.push(newImage);
+                    updateVehicleDiagram(newImage.url, uploadedImages.length - 1);
+                    damageMarkers = [];
+                    updateThumbnails();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Função para capturar foto
+        function capturePhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = cameraPreview.videoWidth;
+            canvas.height = cameraPreview.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.drawImage(cameraPreview, 0, 0);
+            
+            canvas.toBlob((blob) => {
+                const file = new File([blob], `foto_${new Date().getTime()}.jpg`, { type: 'image/jpeg' });
+                const url = URL.createObjectURL(blob);
+                
+                const newImage = {
+                    url: url,
+                    file: file,
+                    markers: []
+                };
+                uploadedImages.push(newImage);
+                updateVehicleDiagram(url, uploadedImages.length - 1);
+                damageMarkers = [];
+                updateThumbnails();
+                
+                closeCamera();
+            }, 'image/jpeg', 0.95);
+        }
+
+        // Função para alternar entre câmeras
+        async function toggleCamera() {
+            currentCamera = currentCamera === 'environment' ? 'user' : 'environment';
+            await openCamera();
+        }
+
+        // Função para abrir a câmera
+        async function openCamera() {
+            try {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: currentCamera,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } 
+                });
+                cameraPreview.srcObject = stream;
+                cameraContainer.classList.remove('hidden');
+                imagePreview.classList.add('hidden');
+            } catch (err) {
+                console.error('Erro ao acessar a câmera:', err);
+                alert('Não foi possível acessar a câmera. Verifique se você deu permissão de acesso.');
+            }
+        }
+
+        // Função para fechar a câmera
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraContainer.classList.add('hidden');
+        }
+
+        // Adicionar função para enviar por WhatsApp
+        document.getElementById('sendWhatsAppBtn').addEventListener('click', async function() {
+            try {
+                // Gerar o PDF primeiro
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                // ... (todo o código de geração do PDF) ...
+                
+                // Converter o PDF para blob
+                const pdfBlob = doc.output('blob');
+                
+                // Criar um FormData para enviar o arquivo
+                const formData = new FormData();
+                formData.append('pdf', pdfBlob, 'checklist_veiculo.pdf');
+                
+                // Obter o número do WhatsApp do motorista
+                const driverPhone = prompt('Digite o número do WhatsApp do motorista (apenas números, com DDD):');
+                if (!driverPhone) return;
+                
+                // Formatar o número para o padrão do WhatsApp
+                const formattedPhone = driverPhone.replace(/\D/g, '');
+                
+                // Criar a mensagem
+                const message = `Olá! Segue o checklist do veículo ${document.getElementById('vehiclePlate').value}.`;
+                
+                // Criar o link do WhatsApp
+                const whatsappUrl = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
+                
+                // Abrir o WhatsApp em uma nova aba
+                window.open(whatsappUrl, '_blank');
+                
+                // Mostrar mensagem de sucesso
+                alert('O WhatsApp foi aberto. Por favor, anexe o arquivo PDF gerado.');
+                
+            } catch (error) {
+                console.error('Erro ao enviar por WhatsApp:', error);
+                alert('Ocorreu um erro ao tentar enviar por WhatsApp. Por favor, tente novamente.');
+            }
+        });
+    </script>
+</body>
+</html>
